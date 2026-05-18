@@ -4,14 +4,7 @@ from openai import OpenAI
 
 # Define the model to use and prompt
 model = "gpt-4o-mini"
-prompt = """1. How far away is the Louvre from the Eiffel Tower (in miles) if you are driving?"
-         "2. Where is the Arc de Triomphe?"
-         "3. What are the must-see artworks at the Louvre Museum?"""
-# Define the client
-client = OpenAI()
-response = client.chat.completions.create(
-    model = "gpt-4o-mini",
-    messages = [{"role": "system", "content": "Assuming you are a user-friendly AI-driven travel guide that is a virtual parisian expert, delivering valuable insights into the city's iconic landmarks and hidden treasures. You will help user navigate the city through a user-friendly response to a set of questions, providing a more engaging and immersive travel planning experience for the clientele of Peterman Reality Tours."},
+conversation = [{"role": "system", "content": "Assuming you are a user-friendly AI-driven travel guide that is a virtual parisian expert, delivering valuable insights into the city's iconic landmarks and hidden treasures. You will help user navigate the city through a user-friendly response to a set of questions, providing a more engaging and immersive travel planning experience for the clientele of Peterman Reality Tours."},
                 {"role": "user", "content": "I am visiting Paris for 3 days with my partner. We love art, romantic spots, and good food but have a moderate budget. What itinerary do you recommend?"},
                 {"role": "assistant", "content": """Paris 3-Day Romantic & Art-Focused Itinerary (Moderate Budget) 
 Day 1: Art & Iconic Sights (€50-70/person)
@@ -45,8 +38,25 @@ Booking:
 - Free museums: Petit Palais, Maison de Victor Hugo, Musée Carnavalet
 
 Want me to adjust for tighter budget, luxury options, or different interests?"""
-},
-               {"role": "user", "content": prompt}]
+}]
+prompt = """1. How far away is the Louvre from the Eiffel Tower (in miles) if you are driving?"
+         "2. Where is the Arc de Triomphe?"
+         "3. What are the must-see artworks at the Louvre Museum?"""
+# Define the client
+client = OpenAI()
+
+for prompts in prompt:
+    input_dict = {"role": "user", "content": prompt}
+
+    conversation.append(input_dict)
+    response = client.chat.completions.create(
+        model = model,
+        messages = conversation,
+        temperature = 0.0
 )
 
-print(response.choices[0].message.content)
+resp = response.choices[0].message.content
+print(resp)
+
+resp_dict = {"role": "assistant", "content": resp}
+conversation.append(resp_dict)
